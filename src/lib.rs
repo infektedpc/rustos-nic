@@ -10,7 +10,13 @@ pub mod virtio;
 pub use device::{MacAddress, MockNic, NetError, NetworkDevice};
 pub use e1000::{E1000, Mmio};
 pub use pci::{Bar, BarKind, PciAddress, PciConfig, PciDevice};
-pub use ports::{MockPorts, PortIo, RealPorts};
+pub use ports::{MockPorts, PortIo};
+/// `RealPorts` is x86_64-only (`in`/`out` instructions — see
+/// `ports.rs`): the re-export is gated the same way, or the crate
+/// fails to compile on any other target (riscv64 first hit it in
+/// Phase 0 of the RISC-V port: E0432, `no RealPorts in ports`).
+#[cfg(target_arch = "x86_64")]
+pub use ports::RealPorts;
 pub use virtio::{VirtioNet, Virtqueue};
 
 /// A PCI device this crate has a driver for.
